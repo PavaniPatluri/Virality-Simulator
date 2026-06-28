@@ -15,6 +15,6 @@ export const SimulationProvider = ({ children }: { children: ReactNode }) => {
 
 export const useSimContext = () => {
   const context = useContext(SimulationContext);
-  if (!context) throw new Error("useSimContext must be used within SimulationProvider");
+  if (!context) throw new Error('useSimContext must be used within SimulationProvider');
   return context;
 };
