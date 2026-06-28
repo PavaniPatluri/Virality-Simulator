@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+groq
+networkx
+SQLAlchemy
+asyncpg
+alembic
+python-dotenv
+pydantic
+pydantic-settings
+websockets

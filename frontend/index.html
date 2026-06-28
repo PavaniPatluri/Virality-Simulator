@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>frontend</title>
+  </head>
+  <body>
+    <div id="error-log" style="position:fixed; z-index:9999; background:red; color:white; padding:10px; display:none; top:0; left:0; right:0; white-space:pre-wrap;"></div>
+    <script>
+      window.onerror = function(message, source, lineno, colno, error) {
+        document.getElementById('error-log').style.display = 'block';
+        document.getElementById('error-log').innerText += message + '\n' + (error && error.stack ? error.stack : '') + '\n\n';
+      };
+      window.onunhandledrejection = function(event) {
+        document.getElementById('error-log').style.display = 'block';
+        document.getElementById('error-log').innerText += 'Unhandled promise rejection: ' + event.reason + '\n\n';
+      };
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
