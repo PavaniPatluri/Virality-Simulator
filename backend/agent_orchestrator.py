@@ -154,6 +154,7 @@ class SimulationEngine:
             
         updates = []
         new_states = {}
+        comment_tasks = []
         
         # Determine propagation based on neighbors
         for node in self.graph.nodes():
@@ -172,9 +173,8 @@ class SimulationEngine:
                 elif r < 0.25:
                     new_states[node] = "Commented"
                     self.current_stats["comments"] += 1
-                    # Async comment generation
-                    comment = await generate_agent_comment(self.graph.nodes[node], self.transcript)
-                    updates.append({"type": "comment", "node": node, "text": comment, "persona": self.graph.nodes[node]['persona_trait']})
+                    # Queue async comment generation
+                    comment_tasks.append((node, generate_agent_comment(self.graph.nodes[node], self.transcript)))
             elif current_state == "Liked" or current_state == "Commented":
                 if random.random() < 0.1 * self.graph.nodes[node]['influence']:
                     new_states[node] = "Shared"
@@ -183,6 +183,16 @@ class SimulationEngine:
         for node, state in new_states.items():
             self.graph.nodes[node]['state'] = state
             updates.append({"type": "state_change", "node": node, "state": state})
+            
+        # Resolve all comments concurrently
+        if comment_tasks:
+            nodes = [n for n, t in comment_tasks]
+            tasks = [t for n, t in comment_tasks]
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            for node, comment in zip(nodes, results):
+                if isinstance(comment, Exception):
+                    comment = "Interesting point."
+                updates.append({"type": "comment", "node": node, "text": comment, "persona": self.graph.nodes[node]['persona_trait']})
             
         # Update virality score
         self.current_stats["virality_score"] = (self.current_stats["likes"] + self.current_stats["comments"] * 2 + self.current_stats["shares"] * 5) / max(1, self.current_stats["views"])
